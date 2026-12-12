@@ -1,0 +1,44 @@
+{
+  "name": "express-pii-scrubber",
+  "version": "0.1.0",
+  "description": "Zero-dependency Express/Fastify middleware and client that scrubs PII and leaked secrets from request bodies and logs before they reach Datadog, Sentry, CloudWatch or an LLM.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "prepublishOnly": "npm test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "pii",
+    "gdpr",
+    "redaction",
+    "express-middleware",
+    "security",
+    "data-masking",
+    "cloudflare-workers",
+    "typescript"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Vsad-Laboratories/express-pii-scrubber.git"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.7.0"
+  }
+}
