@@ -45,6 +45,22 @@ are processed in memory and never stored.
 npm install github:Vsad-Laboratories/express-pii-scrubber
 ```
 
+npm 11.6+ and npm 12 block git dependencies by default. If you see
+`EALLOWGIT`, opt in for this install:
+
+```sh
+npm install --allow-git=all github:Vsad-Laboratories/express-pii-scrubber
+```
+
+Local clone alternative:
+
+```sh
+git clone https://github.com/Vsad-Laboratories/express-pii-scrubber.git
+cd express-pii-scrubber
+npm install
+npm run build
+```
+
 ```ts
 import express from "express";
 import { createPiiScrubber } from "express-pii-scrubber";
