@@ -1,10 +1,12 @@
 # express-pii-scrubber
 
+[![test](https://github.com/Vsad-Laboratories/express-pii-scrubber/actions/workflows/test.yml/badge.svg)](https://github.com/Vsad-Laboratories/express-pii-scrubber/actions/workflows/test.yml)
+
 > Deterministic, stateless API that scrubs emails, phones, Luhn-valid cards, SSNs, IBANs, IPs and leaked API keys from logs, prompts, webhooks and JSON before they reach Datadog, Sentry, CloudWatch or an LLM. Single-digit millisecond detection, zero data retention, RFC 7807 errors.
 
 Zero-dependency Express and Fastify middleware plus a small client for the
 [PII and Secret Redaction API](https://zylalabs.com) on Zyla API Hub. Node 18+,
-TypeScript types included, no runtime packages.
+TypeScript types, dual ESM/CommonJS, no runtime packages.
 
 - `redactText()` — scrub a log line, prompt, ticket or webhook string.
 - `redactJson()` — recursively scrub nested objects and arrays.
@@ -36,10 +38,11 @@ TypeScript types included, no runtime packages.
 ```
 
 Cards must pass the Luhn checksum, SSNs and IBANs are structure-checked, and
-secrets are matched by provider prefix or entropy. The API is stateless: payloads
-are processed in memory and never stored.
+secrets are matched by provider prefix or entropy.
 
-## Quickstart
+## Install
+
+The package is not on npm yet; install it from GitHub:
 
 ```sh
 npm install github:Vsad-Laboratories/express-pii-scrubber
@@ -60,6 +63,18 @@ cd express-pii-scrubber
 npm install
 npm run build
 ```
+
+Both module systems are supported:
+
+```ts
+import { createPiiScrubber } from "express-pii-scrubber"; // ESM
+```
+
+```js
+const { createPiiScrubber } = require("express-pii-scrubber"); // CommonJS
+```
+
+## Quickstart
 
 ```ts
 import express from "express";
@@ -135,27 +150,43 @@ This is an availability trade-off: during an outage, unscrubbed data can reach
 your handler. Set `failOpen: false` on compliance-critical paths to throw
 `PiiScrubberError` instead.
 
-## Notes and limits
+## Data handling and limits
 
-- Zyla forwards listing parameters in the query string, so marketplace payloads
-  are bounded by the proxy URL length. Chunk large logs and request bodies, or
-  scrub at the field level.
+- The SDK has no telemetry and stores nothing. Payloads are sent to Zyla API Hub,
+  which forwards them to the stateless Worker.
+- Marketplace parameters travel in the request URL. Treat those URLs as sensitive,
+  keep payloads small, and do not route regulated data through proxies whose
+  logging policy you have not reviewed. The Worker itself does not log payloads.
+- Zyla enforces the URL and payload limits, so chunk large logs and request
+  bodies, or scrub at the field level.
 - `express.json()` (or Fastify's body parser) must run before the middleware.
   Non-JSON bodies such as buffers are left untouched.
 - Detection is deterministic; `hash` mode is stable for the same input, so
   repeated log lines remain correlatable without exposing the value.
-- Tests use Node's built-in runner and a mocked `fetch`; no network is touched:
+
+## Tests and live check
+
+Unit tests use Node's built-in runner and a mocked `fetch`; no network is touched:
 
 ```sh
 npm test
 ```
 
-## Get your free 7-day trial API key
+GitHub Actions runs the suite on Node 20, 22 and 24. To verify the real
+marketplace transport with your own key:
+
+```sh
+ZYLA_API_KEY=your-key npm run live-check
+```
+
+## Get a free trial API key
 
 Create a key and start scrubbing in minutes:
 
 **→ [https://zylalabs.com](https://zylalabs.com)** — PII and Secret Redaction API,
-listing `16371`. Free trial includes 50 calls.
+listing `16371`.
+
+[View the listing](https://zylalabs.com/api-marketplace/security+%26+cybersecurity/pii+and+secret+redaction+api/16371)
 
 ## License
 

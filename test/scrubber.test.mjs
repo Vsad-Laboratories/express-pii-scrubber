@@ -1,10 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
 
 import {
   PiiScrubberError,
   createPiiScrubber,
-} from "../dist/index.js";
+} from "../dist/esm/index.js";
+
+const require = createRequire(import.meta.url);
 
 function mockFetch(responder) {
   const calls = [];
@@ -228,4 +231,13 @@ test("custom baseUrl is normalized", async () => {
   await scrubber.redactText("x");
 
   assert.ok(calls[0].url.startsWith("https://example.test/api/16371/"));
+});
+
+test("CommonJS require resolves the package export", () => {
+  const cjs = require("express-pii-scrubber");
+  assert.equal(typeof cjs.createPiiScrubber, "function");
+  assert.equal(typeof cjs.PiiScrubberError, "function");
+
+  const scrubber = cjs.createPiiScrubber({ apiKey: "k" });
+  assert.equal(typeof scrubber.middleware, "function");
 });

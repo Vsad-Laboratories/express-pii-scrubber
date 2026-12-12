@@ -3,20 +3,26 @@
   "version": "0.1.0",
   "description": "Zero-dependency Express/Fastify middleware and client that scrubs PII and leaked secrets from request bodies and logs before they reach Datadog, Sentry, CloudWatch or an LLM.",
   "type": "module",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "types": "./dist/esm/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js"
     }
   },
   "files": [
     "dist"
   ],
+  "sideEffects": false,
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "npm run build:esm && npm run build:cjs && node scripts/postbuild.mjs",
+    "build:esm": "tsc -p tsconfig.json",
+    "build:cjs": "tsc -p tsconfig.cjs.json",
     "test": "npm run build && node --test test/*.test.mjs",
+    "live-check": "npm run build && node scripts/live-check.mjs",
     "prepublishOnly": "npm test",
     "prepare": "npm run build"
   },
@@ -37,6 +43,10 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Vsad-Laboratories/express-pii-scrubber.git"
+  },
+  "homepage": "https://zylalabs.com/api-marketplace/security+%26+cybersecurity/pii+and+secret+redaction+api/16371",
+  "bugs": {
+    "url": "https://github.com/Vsad-Laboratories/express-pii-scrubber/issues"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
